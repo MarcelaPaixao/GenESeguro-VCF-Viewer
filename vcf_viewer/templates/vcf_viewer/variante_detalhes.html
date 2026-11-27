@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+{% extends 'base.html' %}
+{% load humanize %}
+{% load static %}
+<html>
+<head>
+    {% block title %}Detalhes da Variante{% endblock %}
+
+    {% block extra_css %}
+    <style>
+        .controle-superior .btn-primary:hover {
+            transform: translateY(0px);
+        }
+
+    </style>
+    {% endblock %}
+</head>
+
+{% block content %}
+    <div style="display: flex; justify-content: center; gap: 20px; margin-bottom: 20px;">
+        <a href="{% url 'vcf_viewer:amostras' %}" class="btn-custom btn-primary">
+            Tabela de amostras
+        </a>
+        <a href="{% url 'vcf_viewer:variantes' %}" class="btn-custom btn-outline" >
+            Tabela de variantes
+        </a>
+    </div>
+
+    <h1>Variante {{ variante.id_variante }}</h1>
+
+    <div class="table-wrapper" style="min-height: auto; overflow-y: hidden;">
+        <table class="info-table" border="1">
+            <thead>
+                <tr>
+                    <th>VARIANTE</th>
+                    <th>CHROM</th>
+                    <th>POS</th>
+                    <th>REF</th>
+                    <th>ALT</th>
+                    <th>QUAL</th>
+                    <th>FILTER</th>
+                    <th>INFO_DP</th>
+                    <th>INFO_GT</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>{{ variante.id_variante }}</td>
+                    <td>{{ variante.chrom }}</td>
+                    <td>{{ variante.pos }}</td>
+                    <td>{{ variante.ref }}</td>
+                    <td>{{ variante.alt }}</td>
+                    <td>{{ variante.qual }}</td>
+                    <td>{{ variante.filter }}</td>
+                    <td>{{ variante.info_dp }}</td>
+                    <td>{{ variante.info_gt }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="external-links" style="margin-bottom: 20px;">
+            <a href="https://www.ncbi.nlm.nih.gov/snp/?term={{ variante.chrom }}%3A{{ variante.pos }}"
+                target="_blank"
+                title="Ver mais informações sobre variante em dbSNP do NCBI"
+                rel="noopener noreferrer"
+                style="display: inline-block; padding: 8px 16px; font-size: 14px;">
+                Ver SNP em NCBI
+            </a>
+        </div>
+        <!-- <div class="external-links" style="margin-bottom: 20px;">
+            <a href="https://www.ncbi.nlm.nih.gov/snp/?term={{ variante.chrom }}%3A{{ variante.pos }}"
+                target="_blank"
+                title="Ver mais informações sobre a variante em dbSNP do NCBI"
+                rel="noopener noreferrer"
+                style="display: inline-block; transition: 0.2s;">
+                <img src="{% static 'NIH-logo.png' %}" alt="Logo do NIH" style="height: 40px; width: auto; object-fit: contain;">
+            </a>
+        </div> -->
+        <!-- <div class="external-links" style="text-align: right; margin-bottom: 10px;">
+            <a href="https://www.ncbi.nlm.nih.gov/snp/?term={{ variante.chrom }}%3A{{ variante.pos }}"
+                target="_blank"
+                title="Ver mais informações sobre a variante em dbSNP do NCBI"
+                rel="noopener noreferrer"
+                style="display: inline-block; transition: 0.2s; opacity: 0.9;">
+                
+                <img src="{% static 'NIH-logo.png' %}" alt="Logo do NIH" style="height: 35px; width: auto; object-fit: contain;">
+                
+            </a>
+        </div> -->
+
+    </div>
+
+    <h2>Amostras Associadas</h2>
+
+    <form id="filtro-form" method="get">
+        <div class="controle-superior">
+            <button type="submit" class="btn-custom btn-primary">Filtrar</button>
+            
+            <span style="font-weight: bold;">
+                {{ amostras.paginator.count|intcomma }} resultados encontrados
+            </span>
+        </div>
+
+        <div class="table-wrapper">
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>AMOSTRA</th>
+                        <th>GT</th>
+                        <th>AF</th>
+                        <th>DP</th>
+                    </tr>
+
+                    <tr class="filter-input">
+                        <th>
+                            <div class="filter-wrapper">
+                                {{ filter.form.amostra }} 
+                                
+                                {{ filter.form.amostra__exact }} 
+                                <label for="id_amostra__exact" class="icon-btn btn-exact" title="Busca Exata">
+                                    📄
+                                </label>
+
+                                {{ filter.form.amostra__notnull }} 
+                                <label for="id_amostra__notnull" class="icon-btn" title="Ocultar Vazios">
+                                    🚫
+                                </label>
+                            </div>
+                        </th>
+                        <th>
+                            <div class="filter-wrapper">
+                                {{ filter.form.gt }} 
+                                
+                                {{ filter.form.gt__exact }} 
+                                <label for="id_gt__exact" class="icon-btn btn-exact" title="Busca Exata">
+                                    📄
+                                </label>
+
+                                {{ filter.form.gt__notnull }} 
+                                <label for="id_gt__notnull" class="icon-btn" title="Ocultar Vazios">
+                                    🚫
+                                </label>
+                            </div>
+                        </th>
+                        <th>
+                            <div class="filter-wrapper">
+                                {{ filter.form.af }} 
+
+                                {{ filter.form.af__exact }} 
+                                <label for="id_af__exact" class="icon-btn btn-exact" title="Busca Exata">
+                                    📄
+                                </label>
+
+                                {{ filter.form.af__notnull }} 
+                                <label for="id_af__notnull" class="icon-btn" title="Ocultar Vazios">
+                                    🚫
+                                </label>
+
+                                <div class="icon-btn btn-range dropdown {% if filter.form.af__gte.value or filter.form.af__lte.value %}icon-active{% endif %}" title="Filtro de Intervalo">
+                                    &#8596;
+                                    <div class="dropdown-content">
+                                        <label style="font-size: 11px; font-weight: bold; color: #333;">Mínimo (>=):</label>
+                                        {{ filter.form.af__gte }}
+                                        
+                                        <label style="font-size: 11px; font-weight: bold; color: #333; display: block; margin-top: 5px;">Máximo (<=):</label>
+                                        {{ filter.form.af__lte }}
+                                    </div>
+                                </div>
+                            </div>
+                        </th>
+                        <th>
+                            <div class="filter-wrapper">
+                                {{ filter.form.dp }} 
+
+                                {{ filter.form.dp__exact }} 
+                                <label for="id_dp__exact" class="icon-btn btn-exact" title="Busca Exata">
+                                    📄
+                                </label>
+
+                                {{ filter.form.dp__notnull }} 
+                                <label for="id_dp__notnull" class="icon-btn" title="Ocultar Vazios">
+                                    🚫
+                                </label>
+
+                                <div class="icon-btn btn-range dropdown {% if filter.form.dp__gte.value or filter.form.dp__lte.value %}icon-active{% endif %}" title="Filtro de Intervalo">
+                                    &#8596;
+                                    <div class="dropdown-content">
+                                        <label style="font-size: 11px; font-weight: bold; color: #333;">Mínimo (>=):</label>
+                                        {{ filter.form.dp__gte }}
+                                        
+                                        <label style="font-size: 11px; font-weight: bold; color: #333; display: block; margin-top: 5px;">Máximo (<=):</label>
+                                        {{ filter.form.dp__lte }}
+                                    </div>
+                                </div>
+                            </div>
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for amostra in amostras %}
+                    <tr>
+                        <td>{{ amostra.amostra }}</td>
+                        <td>{{ amostra.gt }}</td>
+                        <td>{{ amostra.af }}</td>
+                        <td>{{ amostra.dp }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align:center;">
+                            Nenhuma amostra encontrada para esta variante.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div style="margin-top: 15px; padding: 10px; background-color: #f8f9fa; border: 1px solid #ddd; display: inline-block; border-radius: 6px;">
+            <span class="step-links">
+                {% if amostras.has_previous %}
+                    <a href="?{{ query_params }}&page=1">&laquo; Primeira </a>
+                    <a href="?{{ query_params }}&page={{ amostras.previous_page_number }}"> Anterior</a>
+                {% endif %}
+                    
+                <span class="current" style="margin: 0 10px; font-weight: bold;">
+                    Página {{ amostras.number }} de {{ amostras.paginator.num_pages }}
+                </span>
+
+                {% if amostras.has_next %}
+                    <a href="?{{ query_params }}&page={{ amostras.next_page_number }}">Próxima </a> 
+                    <a href="?{{ query_params }}&page={{ amostras.paginator.num_pages }}"> Última &raquo;</a>
+                {% endif %}
+            </span>
+        </div>
+    </form>
+{% endblock %}
+</html>

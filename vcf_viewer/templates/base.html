@@ -1,0 +1,313 @@
+{% load static %}
+<html lang="pt-br">
+<head>
+    <title>{% block title %}{% endblock %}</title>
+    <style>
+        h2, body {
+            font-family: 'Trebuchet MS', sans-serif;
+        }
+        body {
+            margin: 0; 
+            background-color: #f0f0f5;
+        }
+        header {
+            background-color: #2c3e50; /* Um azul escuro bem elegante */
+            color: white; /* Letra branca para contrastar com o fundo escuro */
+            padding: 5px; /* Dá um respiro e engorda o cabeçalho */
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); /* Uma sombra leve para dar profundidade */
+            text-align: center;
+            position: relative;
+        }
+        .redirect_links {
+            position: absolute; /* <-- Tira os links do fluxo normal */
+            right: 30px;        /* Joga para o canto direito */
+            top: 50%;           /* Desce até a metade */
+            transform: translateY(-50%); /* Centraliza perfeitamente com o título */
+            display: flex;      /* Alinha os links lado a lado */
+            gap: 15px;
+        }
+        .redirect_links a{
+            color: white;
+        }
+        
+        a {
+            text-decoration: none;
+            transition: 0.2s;
+            opacity: 0.9;
+        }
+        a:hover {
+            opacity: 0.6;
+        }
+        .content {
+            padding: 20px;
+        }
+        .table-wrapper {
+            border-radius: 6px;
+            max-width: 100%;
+            overflow-x: auto; /* Cria barra de rolagem horizontal se a tabela for maior que o monitor */
+            max-height: 80vh;
+            overflow-y: scroll;
+
+            min-height: 200px;
+        }
+        table {
+            width: 100%;
+            table-layout: fixed; /* Força colunas a terem tamanhos definidos */
+            border-collapse: collapse;
+        }
+        thead {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background-color: #ffffff;
+        }
+        /* Garantia de borda inferior no cabeçalho fixo */
+        thead th {
+            border-bottom: 1px solid #000;
+        }
+        th, td {
+            padding: 12px 15px;
+            word-wrap: break-word; /* Quebra palavras gigantes (ex: sequências ALT muito longas) */
+            max-width: 200px; /* Limite de segurança para as células */
+            border-bottom: 1px solid #e0e0e0;
+        }
+        /* Remove o fundo cinza padrão e deixa o cabeçalho branco */
+        th { background-color: #ffffff; }
+
+        /* Efeito Zebra: Linhas pares ficam levemente cinzas, ímpares brancas */
+        tbody tr:nth-child(even) { background-color: #f8f9fa; }
+        tbody tr:nth-child(odd) { background-color: #ffffff; }
+
+        /* Destaque: A linha brilha levemente quando você passa o mouse */
+        tbody tr:hover { 
+            background-color: #e2e8f0;
+        }
+
+        .filter-input th {
+            padding-left: 7px;
+            padding-right: 7px;
+        }
+
+        .filter-input input, .filter-input select {
+            width: 100%;
+            box-sizing: border-box;
+            /* background-color: #f0f0f5; */
+
+        }
+
+        /* O container que segura o input e o ícone juntos */
+        .filter-wrapper {
+            margin-top: 10px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            z-index: 1;
+        }
+
+        .filter-wrapper:hover,
+        .filter-wrapper:focus-within {
+            z-index: 999;
+        }
+        
+        /* O input de texto: ganha um "enchimento" na direita para o texto não encostar no ícone */
+        .filter-wrapper input[type="text"]{
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 5px 40px 5px 8px; /* Ajuste fino do preenchimento */
+        }
+         
+        .filter-wrapper input[type="number"] {
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 5px 50px 5px 8px; /* Ajuste fino do preenchimento */
+        }
+
+        /* Garante que o botão e o texto fiquem perfeitamente alinhados no meio */
+        .controle-superior {
+            display: flex;
+            align-items: center;
+            gap: 15px; /* Espaço entre o botão e o texto */
+            margin-bottom: 15px; /* Empurra a tabela para baixo */
+        }
+
+        /* Esconde a checkbox feia original gerada pelo Django */
+        .hidden-checkbox,
+        .filter-wrapper select {
+            display: none !important;
+        }
+
+        /* O visual do nosso ícone/botão clicável */
+        .icon-btn {
+            position: absolute;
+            right: 3px; /* Fixa no canto direito */
+            cursor: pointer;
+            opacity: 0.4; 
+            font-size: 12px;
+            user-select: none;
+            transition: 0.2s;
+            width: 15px;
+            text-align: center;
+        }
+
+        /* Classe injetada pelo Django quando o filtro Range está em uso */
+        .icon-active {
+            opacity: 1 !important;
+            text-shadow: 
+                0px 0px 2px rgba(0, 123, 255, 0.9),
+                0px 0px 6px rgba(0, 123, 255, 0.7);
+        }
+
+        /* Quando passamos o mouse */
+        .icon-btn:hover {
+            opacity: 0.8;
+        }
+
+        .btn-null { right: 3px; }
+        .btn-exact { right: 18px; }
+        .btn-range { right: 36px; }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: #ffffff;
+            min-width: 110px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 10;
+            right: 0; /* Faz o menu abrir para a esquerda, evitando vazar da tela */
+            top: 14px; /* Joga um pouco para baixo do ícone */
+            padding: 7px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            cursor: default; /* O mouse volta ao normal (setinha) dentro do menu */
+            text-align: left;
+            color: #333; 
+            text-shadow: none;
+        }
+
+        .dropdown-left .dropdown-content {
+            left: 0;
+            right: auto;
+        }
+
+        .dropdown-content input {
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 3px;
+            margin-top: 3px;
+            padding: 2px;
+        }
+
+        .dropdown-content input[type="number"] {
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 5px 10px 5px 8px; /* Ajuste fino do preenchimento */
+        }
+
+        /* O menu aparece quando passa o mouse OU quando você está digitando dentro dele */
+        .dropdown:hover .dropdown-content,
+        .dropdown:focus-within .dropdown-content {
+            display: block;
+        }
+
+        /* Se a checkbox invisível estiver (:checked), altera o ícone que vem logo depois dela (+) */
+        .hidden-checkbox:checked + .icon-btn {
+            opacity: 1; /* Fica 100% visível */
+            text-shadow: 
+                0px 0px 2px rgba(0, 123, 255, 0.9), 
+                0px 0px 3px rgba(0, 123, 255, 0.7);
+            filter: none;
+        }
+
+        .btn-custom {
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        /* Botão Primário (Preenchido) */
+        .btn-primary {
+            background-color: #2c3e50; /* Usa o mesmo azul do cabeçalho */
+            color: #ffffff !important;
+            border: 2px solid #2c3e50;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.6;
+            border-color: #1a252f;
+            transform: translateY(-2px); /* Efeito de levantar o botão ao passar o mouse */
+        }
+
+        /* Botão Secundário (Vazado) */
+        .btn-outline {
+            background-color: transparent;
+            color: #2c3e50 !important;
+            border: 2px solid #2c3e50;
+        }
+
+        .btn-outline:hover {
+            opacity: 0.6;
+            transform: translateY(-2px);
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: white;
+            opacity: 0.9;
+            transition: 0.2s;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 16px;
+            padding: 0;
+        }
+        
+        .logout-btn:hover {
+            opacity: 0.6;
+        }
+
+    </style>
+
+    {% block extra_css %}
+    {% endblock %}
+
+</head>
+
+<body>
+    <header>
+        <div class="redirect_links">
+            {% block link_home %}
+            <span> 
+                <a href="{% url 'vcf_viewer:home' %}">Home</a>
+            </span>
+            {% endblock %}
+
+            {% if request.user.is_staff %}
+                <a href="{% url 'admin:index' %}">Painel Admin</a>
+            {% endif %}
+
+            {% block link_logout %}
+            {% if user.is_authenticated %}
+            <form method="post" action="{% url 'logout' %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">Sair</button>
+            </form>
+            {% endif %}
+            {% endblock %}
+            
+        </div>
+        <h2>Visualizador VCF</h2>
+    </header>
+
+    <div class="content">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+</body>
+
+</html>

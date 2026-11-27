@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block link_home %}
+{% endblock %}
+
+{% block link_logout %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Centraliza o cartão de login na tela */
+    .login-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding-top: 80px;
+    }
+    
+    /* O cartão branco com sombra */
+    .login-card {
+        background-color: #ffffff;
+        width: 100%;
+        max-width: 400px; /* Mantém o login compacto */
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+        text-align: center;
+    }
+    
+    .login-card h2 {
+        color: #2c3e50;
+        margin-top: 0;
+        margin-bottom: 20px;
+    }
+
+    /* Estiliza os parágrafos gerados pelo {{ form.as_p }} */
+    .login-card form p {
+        text-align: left;
+        margin-bottom: 15px;
+        color: #2c3e50;
+        font-weight: bold;
+    }
+    
+    /* Estiliza as caixas de texto (inputs) */
+    .login-card form input[type="text"],
+    .login-card form input[type="password"] {
+        width: 100%;
+        padding: 10px;
+        margin-top: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box;
+        font-family: inherit;
+    }
+    
+    .error-msg {
+        color: #d9534f;
+        font-weight: bold;
+        font-size: 14px;
+        margin-bottom: 15px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <h2>Acesso Restrito</h2>
+
+        <!-- {% if form.errors %}
+        <p class="error-msg">Usuário ou senha incorretos. Tente novamente.</p>
+        {% endif %} -->
+
+        {% if next %}
+            {% if user.is_authenticated %}
+            <p class="error-msg">Sua conta não tem acesso a esta página.</p>
+            {% else %}
+            <p style="color: #666; margin-bottom: 20px;">Por favor, faça login para acessar.</p>
+            {% endif %}
+        {% endif %}
+
+        <form method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+            
+            {{ form.as_p }}
+
+            <button type="submit" class="btn-custom btn-primary" style="width: 100%; margin-top: 15px;">
+                Entrar
+            </button>
+            
+            <input type="hidden" name="next" value="{{ next }}">
+
+            {# Assumes you set up the password_reset view in your URLconf #}
+            <p><a href="{% url 'password_reset' %}">Lost password?</a></p>
+        </form>
+    </div>
+</div>
+{% endblock %}

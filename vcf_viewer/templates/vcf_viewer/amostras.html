@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+{% extends 'base.html' %}
+{% load humanize %}
+<html>
+<head>
+    {% block title %}Visualizador VCF{% endblock %}
+
+    {% block extra_css %}
+    <style>
+        .btn-primary:hover {
+            transform: translateY(0px);
+        }
+
+    </style>
+    {% endblock %}
+</head>
+
+<!-- <body> -->
+{% block content %}
+
+    <h1>Amostras</h1>
+
+    <form id="filtro-form" method="get">
+        <div class="controle-superior">
+            <button type="submit" class="btn-custom btn-primary">Filtrar</button>
+            
+            <span style="font-weight: bold;">
+                {{ vcf_data.paginator.count|intcomma }} resultados encontrados
+            </span>
+        </div>
+        
+        <div class="table-wrapper">
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>VARIANTE</th>
+                        <th>AMOSTRA</th>
+                        <th>GT</th>
+                        <th>AF</th>
+                        <th>DP</th>
+                    </tr>
+                    <tr class="filter-input">
+                        <th>
+                            <div class="filter-wrapper">
+                                {{ filter.form.id_variante }} 
+
+                                {{ filter.form.id_variante__exact }} 
+                                <label for="id_id_variante__exact" class="icon-btn btn-exact" title="Busca Exata">
+                                    📄
+                                </label>
+                                
+                                {{ filter.form.id_variante__notnull }} 
+                                <label for="id_id_variante__notnull" class="icon-btn btn-null" title="Ocultar Vazios">
+                                    🚫
+                                </label>
+
+                                <div class="icon-btn btn-range dropdown {% if filter.form.id_variante__gte.value or filter.form.id_variante__lte.value %}icon-active{% endif %}" title="Filtro de Intervalo">
+                                    &#8596;
+                                    <div class="dropdown-content">
+                                        <label style="font-size: 11px; font-weight: bold; color: #333;">Mínimo (>=):</label>
+                                        {{ filter.form.id_variante__gte }}
+                                        
+                                        <label style="font-size: 11px; font-weight: bold; color: #333; display: block; margin-top: 5px;">Máximo (<=):</label>
+                                        {{ filter.form.id_variante__lte }}
+                                    </div>
+                                </div>
+                            </div>
+                        </th>
+                        <th>
+                            <div class="filter-wrapper">
+                                {{ filter.form.amostra }} 
+                                
+                                {{ filter.form.amostra__exact }} 
+                                <label for="id_amostra__exact" class="icon-btn btn-exact" title="Busca Exata">
+                                    📄
+                                </label>
+
+                                {{ filter.form.amostra__notnull }} 
+                                <label for="id_amostra__notnull" class="icon-btn" title="Ocultar Vazios">
+                                    🚫
+                                </label>
+                            </div>
+                        </th>
+                        <th>
+                            <div class="filter-wrapper">
+                                {{ filter.form.gt }} 
+                                
+                                {{ filter.form.gt__exact }} 
+                                <label for="id_gt__exact" class="icon-btn btn-exact" title="Busca Exata">
+                                    📄
+                                </label>
+
+                                {{ filter.form.gt__notnull }} 
+                                <label for="id_gt__notnull" class="icon-btn" title="Ocultar Vazios">
+                                    🚫
+                                </label>
+                            </div>
+                        </th>
+                        <th>
+                            <div class="filter-wrapper">
+                                {{ filter.form.af }} 
+
+                                {{ filter.form.af__exact }} 
+                                <label for="id_af__exact" class="icon-btn btn-exact" title="Busca Exata">
+                                    📄
+                                </label>
+
+                                {{ filter.form.af__notnull }} 
+                                <label for="id_af__notnull" class="icon-btn" title="Ocultar Vazios">
+                                    🚫
+                                </label>
+
+                                <div class="icon-btn btn-range dropdown {% if filter.form.af__gte.value or filter.form.af__lte.value %}icon-active{% endif %}" title="Filtro de Intervalo">
+                                    &#8596;
+                                    <div class="dropdown-content">
+                                        <label style="font-size: 11px; font-weight: bold; color: #333;">Mínimo (>=):</label>
+                                        {{ filter.form.af__gte }}
+                                        
+                                        <label style="font-size: 11px; font-weight: bold; color: #333; display: block; margin-top: 5px;">Máximo (<=):</label>
+                                        {{ filter.form.af__lte }}
+                                    </div>
+                                </div>
+                            </div>
+                        </th>
+                        <th>
+                            <div class="filter-wrapper">
+                                {{ filter.form.dp }} 
+
+                                {{ filter.form.dp__exact }} 
+                                <label for="id_dp__exact" class="icon-btn btn-exact" title="Busca Exata">
+                                    📄
+                                </label>
+
+                                {{ filter.form.dp__notnull }} 
+                                <label for="id_dp__notnull" class="icon-btn" title="Ocultar Vazios">
+                                    🚫
+                                </label>
+
+                                <div class="icon-btn btn-range dropdown {% if filter.form.dp__gte.value or filter.form.dp__lte.value %}icon-active{% endif %}" title="Filtro de Intervalo">
+                                    &#8596;
+                                    <div class="dropdown-content">
+                                        <label style="font-size: 11px; font-weight: bold; color: #333;">Mínimo (>=):</label>
+                                        {{ filter.form.dp__gte }}
+                                        
+                                        <label style="font-size: 11px; font-weight: bold; color: #333; display: block; margin-top: 5px;">Máximo (<=):</label>
+                                        {{ filter.form.dp__lte }}
+                                    </div>
+                                </div>
+                            </div>
+                        </th>
+                    </tr>
+                </thead>
+                
+                <tbody>
+                    
+                    {% for amostra in vcf_data %}
+                    <tr>
+                        <!-- <td>{{ amostra.id_variante.id_variante }}</td> -->
+                        <td>
+                            <a href="{% url 'vcf_viewer:variante_detalhes' amostra.id_variante.id_variante %}">
+                                {{ amostra.id_variante.id_variante }}
+                            </a>
+                        </td>
+                        <td>{{ amostra.amostra }}</td>
+                        <td>{{ amostra.gt }}</td>
+                        <td>{{ amostra.af }}</td>
+                        <td>{{ amostra.dp }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" style="text-align: center;">Nenhuma amostra encontrada.</td></tr>
+                    
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div> 
+
+        <div style="margin-top: 15px; padding: 10px; background-color: #f8f9fa; border: 1px solid #ddd; display: inline-block; border-radius: 6px;">
+            <span class="step-links">
+                {% if vcf_data.has_previous %}
+                    <a href="?{{query_params}}&page=1">&laquo; Primeira</a>
+                    <a href="?{{query_params}}&page={{ vcf_data.previous_page_number }}">Anterior</a>
+                {% endif %}
+
+                <span class="current" style="margin: 0 10px; font-weight: bold;">
+                    Página {{ vcf_data.number }} de {{ vcf_data.paginator.num_pages|intcomma }}
+                </span>
+
+                {% if vcf_data.has_next %}
+                    <a href="?{{query_params}}&page={{ vcf_data.next_page_number }}">Próxima</a>
+                    <a href="?{{query_params}}&page={{ vcf_data.paginator.num_pages }}">Última &raquo;</a>
+                {% endif %}
+            </span>
+        </div>
+    </form>
+{% endblock %}
+<!-- </body> -->
+</html>     
